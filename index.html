@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background-color: #2c2f48;
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 28px;
+    }
+
+    .question {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      display: block;
+      background: #4e54c8;
+      border: none;
+      padding: 12px;
+      margin: 10px auto;
+      width: 100%;
+      color: white;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .btn:hover {
+      background: #6c63ff;
+    }
+
+    .btn.correct {
+      background-color: #28a745;
+    }
+
+    .btn.wrong {
+      background-color: #dc3545;
+    }
+
+    #next-btn {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .score {
+      font-size: 22px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 500px) {
+      h1 {
+        font-size: 24px;
+      }
+
+      .question {
+        font-size: 18px;
+      }
+
+      .btn {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="quiz-container">
+    <h1>Quiz App</h1>
+    <div id="question-container">
+      <div class="question" id="question">Question Text</div>
+      <div id="answer-buttons"></div>
+      <button id="next-btn" class="btn">Next</button>
+    </div>
+    <div class="score" id="score"></div>
+  </div>
+
+  <script>
+   const questions = [
+  {
+    question: "What is React primarily used for?",
+    answers: [
+      { text: "Building database systems", correct: false },
+      { text: "Creating server applications", correct: false },
+      { text: "Styling websites", correct: false },
+      { text: "Building user interfaces", correct: true }
+    ]
+  },
+  {
+    question: "Which company developed React?",
+    answers: [
+      { text: "Google", correct: false },
+      { text: "Facebook (Meta)", correct: true },
+      { text: "Microsoft", correct: false },
+      { text: "Apple", correct: false }
+    ]
+  },
+  {
+    question: "What is a React component?",
+    answers: [
+      { text: "A server-side function", correct: false },
+      { text: "A reusable piece of UI", correct: true },
+      { text: "A CSS style", correct: false },
+      { text: "A database entry", correct: false }
+    ]
+  },
+  {
+    question: "Which hook is used to manage state in a functional component?",
+    answers: [
+      { text: "useState()", correct: true },
+      { text: "useEffect()", correct: false },
+      { text: "useClass()", correct: false },
+      { text: "useLoop()", correct: false }
+    ]
+  },
+  {
+    question: "What does JSX stand for?",
+    answers: [
+      { text: "JavaScript Extension", correct: false },
+      { text: "Java Syntax XML", correct: false },
+      { text: "JavaScript XML", correct: true },
+      { text: "JSON Script XML", correct: false }
+    ]
+  }
+];
+
+
+    const questionElement = document.getElementById("question");
+    const answerButtons = document.getElementById("answer-buttons");
+    const nextButton = document.getElementById("next-btn");
+    const scoreText = document.getElementById("score");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      nextButton.innerHTML = "Next";
+      scoreText.innerHTML = "";
+      showQuestion();
+    }
+
+    function showQuestion() {
+      resetState();
+      const currentQuestion = questions[currentQuestionIndex];
+      questionElement.innerHTML = currentQuestion.question;
+
+      currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerHTML = answer.text;
+        button.classList.add("btn");
+        if (answer.correct) {
+          button.dataset.correct = answer.correct;
+        }
+        button.addEventListener("click", selectAnswer);
+        answerButtons.appendChild(button);
+      });
+    }
+
+    function resetState() {
+      nextButton.style.display = "none";
+      while (answerButtons.firstChild) {
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    }
+
+    function selectAnswer(e) {
+      const selectedBtn = e.target;
+      const isCorrect = selectedBtn.dataset.correct === "true";
+
+      if (isCorrect) {
+        selectedBtn.classList.add("correct");
+        score++;
+      } else {
+        selectedBtn.classList.add("wrong");
+      }
+
+      Array.from(answerButtons.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+          button.classList.add("correct");
+        }
+        button.disabled = true;
+      });
+
+      nextButton.style.display = "block";
+    }
+
+    function showScore() {
+      resetState();
+      questionElement.innerHTML = "Quiz Completed!";
+      scoreText.innerHTML = `Your Score: ${score} / ${questions.length}`;
+      nextButton.innerHTML = "Restart Quiz";
+      nextButton.style.display = "block";
+    }
+
+    function handleNextButton() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (currentQuestionIndex < questions.length) {
+        handleNextButton();
+      } else {
+        startQuiz();
+      }
+    });
+
+    // Start the quiz when page loads
+    startQuiz();
+  </script>
+</body>
+</html>
